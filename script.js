@@ -8,7 +8,7 @@ const CONFIG = {
   email: "usmanzia90@gmail.com",
   // Free access key from https://web3forms.com. When set, the form sends straight to your inbox.
   // While empty, the form opens the visitor's own email app instead.
-  formKey: "",
+  formKey: "27a5d242-c015-4fbb-a637-1a31f943eb0b",
   // Google Analytics 4 measurement ID (e.g. G-XXXXXXXXXX). Leave empty for no analytics.
   ga4: "",
 };
