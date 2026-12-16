@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://nextflowtech.com/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://nextflowtech.com/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/seo-services</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/local-seo</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/ai-automation</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/web-design</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/google-ads-management</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/nanny-agency-seo</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/contractor-seo</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/seo-audit</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/guides/local-seo-checklist</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/guides/automated-lead-follow-up</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://nextflowtech.com/privacy</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>

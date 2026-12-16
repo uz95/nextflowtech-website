@@ -6,7 +6,24 @@ const CONFIG = {
   whatsappDisplay: "+92 311 5941281",
   // Business email
   email: "usmanzia90@gmail.com",
+  // Free access key from https://web3forms.com. When set, the form sends straight to your inbox.
+  // While empty, the form opens the visitor's own email app instead.
+  formKey: "",
+  // Google Analytics 4 measurement ID (e.g. G-XXXXXXXXXX). Leave empty for no analytics.
+  ga4: "",
 };
+
+if (CONFIG.ga4) {
+  const g = document.createElement("script");
+  g.async = true;
+  g.src = `https://www.googletagmanager.com/gtag/js?id=${CONFIG.ga4}`;
+  document.head.appendChild(g);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", CONFIG.ga4);
+}
+const track = (name, params) => window.gtag?.("event", name, params);
 
 {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,23 +58,57 @@ const CONFIG = {
   const formError = document.getElementById("formError");
   if (!CONFIG.email && CONFIG.whatsapp) document.querySelector('[data-via="email"]')?.setAttribute("hidden", "");
   if (!CONFIG.whatsapp) document.querySelector('[data-via="wa"]')?.setAttribute("hidden", "");
-  form?.addEventListener("submit", (e) => {
+  const formOk = document.getElementById("formOk");
+  const mainBtn = form?.querySelector('[data-via="email"]');
+  if (mainBtn && CONFIG.formKey) mainBtn.textContent = "Get my free audit";
+  document.querySelectorAll(".js-wa").forEach((a) => a.addEventListener("click", () => track("whatsapp_click", { page: location.pathname })));
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const via = e.submitter?.dataset.via || (CONFIG.email ? "email" : "wa");
     const d = new FormData(form);
     const name = String(d.get("name") || "").trim();
     const business = String(d.get("business") || "").trim();
+    const email = String(d.get("email") || "").trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const needEmail = via === "email";
+    formOk.hidden = true;
     form.elements.name.setAttribute("aria-invalid", name ? "false" : "true");
     form.elements.business.setAttribute("aria-invalid", business ? "false" : "true");
-    if (!name || !business) {
-      formError.textContent = "Add your name and website, then press the button again.";
+    form.elements.email.setAttribute("aria-invalid", !needEmail || emailOk ? "false" : "true");
+    if (!name || !business || (needEmail && !emailOk)) {
+      formError.textContent = needEmail && !emailOk && name && business
+        ? "Check your email address, then press the button again."
+        : "Add your name, email and website, then press the button again.";
       formError.hidden = false;
-      (name ? form.elements.business : form.elements.name).focus();
+      (!name ? form.elements.name : needEmail && !emailOk ? form.elements.email : form.elements.business).focus();
       return;
     }
     formError.hidden = true;
-    const msg = `Hi NextFlow Tech, I'm ${name}. Website/business: ${business}. Customers in: ${d.get("market")}. I need: ${d.get("need")}. Please send my free SEO audit.`;
-    if (via === "email" && CONFIG.email) {
+    const msg = `Hi NextFlow Tech, I'm ${name}. Website/business: ${business}.${email ? ` Email: ${email}.` : ""} Customers in: ${d.get("market")}. I need: ${d.get("need")}. Please send my free SEO audit.`;
+    if (via === "email" && CONFIG.formKey) {
+      if (d.get("company_fax")) return; // filled in only by bots
+      mainBtn.disabled = true;
+      mainBtn.textContent = "Sending...";
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ access_key: CONFIG.formKey, subject: `Free SEO audit request: ${business}`, name, email, website: business, market: d.get("market"), need: d.get("need"), page: location.href }),
+        });
+        const out = await res.json();
+        if (!res.ok || !out.success) throw new Error("send failed");
+        form.reset();
+        formOk.textContent = "Thanks, we have your request. Your audit will reach you by email within 48 hours.";
+        formOk.hidden = false;
+        formOk.focus();
+        track("generate_lead", { method: "form" });
+      } catch {
+        formError.textContent = `That didn't send. Please try again${CONFIG.email ? `, or email ${CONFIG.email}` : ""}.`;
+        formError.hidden = false;
+      }
+      mainBtn.disabled = false;
+      mainBtn.textContent = "Get my free audit";
+    } else if (via === "email" && CONFIG.email) {
       window.location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent("Free SEO audit request: " + business)}&body=${encodeURIComponent(msg)}`;
     } else if (via === "wa" && CONFIG.whatsapp) {
       window.open(waLink(msg), "_blank", "noopener");
